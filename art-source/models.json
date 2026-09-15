@@ -631,8 +631,8 @@
   },
   {
     "name": "boris_skin6",
-    "vertices": 34237,
-    "triangles": 68476,
+    "vertices": 36715,
+    "triangles": 73432,
     "chunks": 1,
     "parts": [
       {
@@ -647,8 +647,8 @@
       },
       {
         "name": "gold chain",
-        "vertices": 1440,
-        "triangles": 2876
+        "vertices": 3918,
+        "triangles": 7832
       },
       {
         "name": "shades",
@@ -669,8 +669,8 @@
   },
   {
     "name": "boris_skin7",
-    "vertices": 51565,
-    "triangles": 103028,
+    "vertices": 54043,
+    "triangles": 107984,
     "chunks": 1,
     "parts": [
       {
@@ -700,8 +700,8 @@
       },
       {
         "name": "gold chain",
-        "vertices": 1440,
-        "triangles": 2876
+        "vertices": 3918,
+        "triangles": 7832
       },
       {
         "name": "watch",

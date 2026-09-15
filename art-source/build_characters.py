@@ -255,9 +255,12 @@ def build(kind,outfit=1):
   rel=p-a;t=rel@u;perp=rel-np.outer(t,u);up=np.array([0,1,0],'f4');up=up-up.dot(u)*u;up/=np.linalg.norm(up);sd=np.cross(u,up)
   return t,np.arctan2(perp@sd,perp@up),L
  def hangchain(p):
-  """A gold chain that actually hangs: two capsule links in a shallow V, clear of the torso surface so it
-  reads from the front instead of half-buried in the body like a flat collar ring."""
-  return union(cap(p,[-.075,1.50,.21],[0,1.28,.27],.0115,.0115),cap(p,[0,1.28,.27],[.075,1.50,.21],.0115,.0115),k=.010)
+  """A gold chain: a thin band right around the neck (so it reads from every angle, including the rear view
+  the game camera actually runs behind) plus a V pendant that hangs down clear of the torso surface on the
+  front, so it doesn't just read as a flat collar ring from there."""
+  loop=ring(p,[0,0,.05],.135,.011,1.505,1.53)
+  pendant=union(cap(p,[-.075,1.50,.21],[0,1.28,.27],.0115,.0115),cap(p,[0,1.28,.27],[.075,1.50,.21],.0115,.0115),k=.010)
+  return union(loop,pendant,k=.010)
  # ---------------------------------------------------------------- Boris outfit 0: ragged tee, shorts, mismatched boots
  if boris and outfit==0:
   def shirt(p):
@@ -390,7 +393,7 @@ def build(kind,outfit=1):
    x,y,z=p.T;c[y<.96]*=.75;return c
   ch.add('suit jacket',coat,[[-.80,.80,-.34],[.80,1.70,.36]],navy,'coat',CLOTH,.016,suitpaint,decals=cdec)
   ch.add('trousers',legs0,[[-.38,.06,-.26],[.38,1.09,.28]],navy,'legs',MATTE,.017,None)
-  ch.add('gold chain',hangchain,[[-.14,1.20,.16],[.14,1.56,.34]],gold,'coat',METAL,.006,None,True)
+  ch.add('gold chain',hangchain,[[-.17,1.22,-.14],[.17,1.58,.32]],gold,'coat',METAL,.006,None,True)
   ch.add('shades',lambda p:union(rbox(p,[-.09,1.997,.225],[.058,.030,.012],.006),rbox(p,[.09,1.997,.225],[.058,.030,.012],.006),k=.02),[[-.16,1.955,.19],[.16,2.04,.26]],black,2,PLASTIC,.005,None,True,head=True)
  elif boris and outfit==7:
   # Achievement skin: 10 gold bottles in one run. The original ragged look, just flexing: chain, watch, shades.
@@ -416,8 +419,8 @@ def build(kind,outfit=1):
    x,y,z=p.T;c[(np.abs(np.abs(x)-.29)<.01)]*=.8;c*=1-.18*np.clip(np.sin(x*19+z*23)*np.sin(y*31),0,1)[:,None];c[(y>1.0)]*=.75;return c
   ch.add('ragged shorts',shorts,[[-.38,.50,-.26],[.38,1.09,.28]],pants,'legs',MATTE,.017,shortpaint)
   ch.add('bare legs',mk_legs(.90),[[-.36,.06,-.24],[.36,1.0,.26]],skin,'legs',SKIN,.016,lambda p,c:(c.__setitem__((p[:,1]<.30),np.array(skin)*.82) or c))
-  ch.add('gold chain',hangchain,[[-.14,1.20,.16],[.14,1.56,.34]],gold,'coat',METAL,.006,None,True)
-  ch.add('watch',lambda p:ring(p,[.637,.94,.03],.062,.016,.905,.955),[[.52,.85,-.11],[.76,1.02,.15]],gold,5,METAL,.006,None,True)
+  ch.add('gold chain',hangchain,[[-.17,1.22,-.14],[.17,1.58,.32]],gold,'coat',METAL,.006,None,True)
+  ch.add('watch',lambda p:ring(p,[.637,.94,.03],.062,.016,.905,.955),[[.52,.85,-.11],[.76,1.02,.15]],gold,8,METAL,.006,None,True)
   ch.add('shades',lambda p:union(rbox(p,[-.09,1.997,.225],[.058,.030,.012],.006),rbox(p,[.09,1.997,.225],[.058,.030,.012],.006),k=.02),[[-.16,1.955,.19],[.16,2.04,.26]],black,2,PLASTIC,.005,None,True,head=True)
  else:
   addons=[(slab(coat0,lambda p,s=side:ell(p,[s*.625,.96,.03],[.11,.11,.11]),.013),cloth*.84,CLOTH) for side in [-1,1]]
