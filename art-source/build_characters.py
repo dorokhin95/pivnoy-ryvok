@@ -212,7 +212,7 @@ def build(kind,outfit=1):
  gold=[.86,.70,.27];black=[.06,.06,.07];white=[.92,.92,.90]
  # Boris outfits: 0 ragged tee & shorts, 1 quilted vatnik, 2 "Bomzhstavka" courier, 3 Abibas tracksuit.
  if boris:
-  cloth=np.array([[.82,.80,.74],[.34,.39,.23],[.98,.78,.10],[.09,.09,.11]][outfit]);pants=[[.36,.35,.38],[.20,.22,.28],[.11,.11,.13],[.09,.09,.11]][outfit]
+  cloth=np.array([[.82,.80,.74],[.34,.39,.23],[.98,.78,.10],[.09,.09,.11],[.86,.18,.16],[.74,.10,.09],[.08,.09,.14],[.82,.80,.74]][outfit]);pants=[[.36,.35,.38],[.20,.22,.28],[.11,.11,.13],[.09,.09,.11],[.16,.16,.18],[.10,.10,.12],[.08,.09,.14],[.36,.35,.38]][outfit]
   coat_mat=QUILT if outfit==1 else CLOTH
  else:
   cloth=np.array([.16,.22,.37] if cop else [.92,.38,.12]);pants=[.14,.18,.30] if cop else [.15,.16,.20];coat_mat=CLOTH
@@ -254,6 +254,10 @@ def build(kind,outfit=1):
   a=np.array([side*.31,1.46,0],'f4');b=np.array([side*.625,.96,.03],'f4');d=b-a;L=float(np.linalg.norm(d));u=d/L
   rel=p-a;t=rel@u;perp=rel-np.outer(t,u);up=np.array([0,1,0],'f4');up=up-up.dot(u)*u;up/=np.linalg.norm(up);sd=np.cross(u,up)
   return t,np.arctan2(perp@sd,perp@up),L
+ def hangchain(p):
+  """A gold chain that actually hangs: two capsule links in a shallow V, clear of the torso surface so it
+  reads from the front instead of half-buried in the body like a flat collar ring."""
+  return union(cap(p,[-.075,1.50,.21],[0,1.28,.27],.0115,.0115),cap(p,[0,1.28,.27],[.075,1.50,.21],.0115,.0115),k=.010)
  # ---------------------------------------------------------------- Boris outfit 0: ragged tee, shorts, mismatched boots
  if boris and outfit==0:
   def shirt(p):
@@ -329,6 +333,92 @@ def build(kind,outfit=1):
    return c
   ch.add('track pants',legs0,[[-.38,.06,-.26],[.38,1.09,.28]],pants,'legs',MATTE,.016,legstripes)
   ch.add('gold chain',lambda p:ring(p,[0,0,.05],.135,.011,1.505,1.53),[[-.17,1.48,-.12],[.17,1.56,.22]],gold,'coat',METAL,.006,None,True)
+ elif boris and outfit==4:
+  # Achievement skin: 10km jogger. Bright tee, mesh shorts, a sweatband -- clean cousin of outfit 0's rag/shorts.
+  def shirt(p):return sm(torso_base(p),sleeves(p,1.0,True),.06)+wrinkles(p)
+  def fabric(p,c):
+   x,y,z=p.T;c[(np.abs(x)<.010)&(z>.12)&(y>1.0)&(y<1.5)]*=.85;c[y<1.10]*=.94;return c
+  ch.add('tee',shirt,[[-.62,1.0,-.30],[.62,1.66,.32]],cloth,'coat',CLOTH,.016,fabric)
+  ch.add('bare arms',lambda p:sleeves(p,.80),[[-.78,.82,-.16],[.78,1.62,.20]],skin,'coat',SKIN,.012)
+  ch.add('belly',lambda p:ell(p,[0,1.03,.02],[tw*.92,.15,td*.86]),[[-.32,.86,-.20],[.32,1.20,.24]],skin,'coat',SKIN,.014)
+  def shorts(p):return np.maximum(mk_legs(1.05)(p),.60-p[...,1])
+  def shortpaint(p,c):
+   x,y,z=p.T;c[(np.abs(np.abs(x)-.29)<.012)]=white;return c
+  ch.add('shorts',shorts,[[-.38,.50,-.26],[.38,1.09,.28]],pants,'legs',MATTE,.017,shortpaint)
+  ch.add('bare legs',mk_legs(.90),[[-.36,.06,-.24],[.36,1.0,.26]],skin,'legs',SKIN,.016)
+  ch.add('sweatband',lambda p:ring(p,[0,0,0],.235,.028,2.05,2.115),[[-.28,2.01,-.28],[.28,2.15,.28]],[.90,.20,.22],2,CLOTH,.009,None,head=True)
+ elif boris and outfit==5:
+  # Achievement skin: 100km cyber runner. Plated red/gold suit over the shared body, a full enclosing visored
+  # helmet (the shared face/beard/eyes are always drawn -- the shell must clear them with real margin on every
+  # side or it just reads as a cap on top of an exposed face), a round chest core -- a harder, more armoured
+  # silhouette than any of the cloth outfits above.
+  red=[.74,.10,.09];goldp=[.80,.62,.16];cyan=[.30,.88,.94]
+  addons=[(slab(coat0,lambda p,s=side:rbox(p,[s*.32,1.49,.02],[.095,.13,.09],.016),.018),goldp,METAL) for side in [-1,1]]
+  addons.append((slab(coat0,lambda p:ell(p,[0,1.28,.235],[.10,.10,.028]),.017),[.16,.16,.18],METAL))
+  addons.append((slab(coat0,lambda p:ell(p,[0,1.28,.245],[.058,.058,.024]),.026),cyan,METAL))
+  addons.append((slab(coat0,lambda p:rbox(p,[0,1.58,.19],[.30,.05,.11],.012),.020),goldp,METAL))
+  for yy in (1.00,1.15):
+   addons.append((slab(coat0,lambda p,yy=yy:rbox(p,[0,yy,.21],[.32,.026,.11],.010),.016),goldp,METAL))
+  coat,cdec=fuse(coat0,addons,k=.010)
+  def platepaint(p,c):
+   x,y,z=p.T;c[(np.abs(x)<.012)&(z>.10)&(y>.95)&(y<1.55)]*=.5;return c
+  ch.add('cyber armour',coat,[[-.82,.80,-.34],[.82,1.72,.36]],red,'coat',METAL,.016,platepaint,decals=cdec)
+  laddons=[(slab(legs0,lambda p,s=side:rbox(p,[s*.18,.50,.10],[.10,.28,.075],.014),.015),goldp,METAL) for side in [-1,1]]
+  legs,ldec=fuse(legs0,laddons,k=.010)
+  ch.add('armoured legs',legs,[[-.40,.06,-.28],[.40,1.09,.30]],red,'legs',METAL,.017,None,decals=ldec)
+  def helmet0(p):
+   shell=ell(p,[0,1.83,.03],[.30,.40,.34])
+   return cut(shell,rbox(p,[0,1.99,.30],[.15,.05,.09],.012))
+  helmet,hdec=fuse(helmet0,[(lambda p:rbox(p,[0,1.99,.255],[.125,.040,.045],.010),cyan,METAL)],k=.006)
+  ch.add('helmet',helmet,[[-.38,1.40,-.36],[.38,2.30,.44]],red,2,METAL,.0115,None,decals=hdec,head=True)
+ elif boris and outfit==6:
+  # Achievement skin: collect the letters С-К-И-Н in one run. Open dark jacket with actual lapels (a diagonal
+  # strip flaring from a narrow point at the collar down to mid-chest, on each side) framing a tall shirt front
+  # and tie, so the gap between the lapels -- not just a thin painted sliver -- is what reads as an open collar.
+  navy=[.08,.09,.14];lapelc=[.12,.13,.19];shirtw=[.90,.90,.86]
+  def lapel(p,s):
+   x,y,z=p[...,0],p[...,1],p[...,2]
+   cx=s*.03+(1.50-y)*s*.50
+   return np.maximum(np.abs(x-cx)-.045,np.maximum(1.12-y,y-1.52))
+  addons=[(slab(coat0,lambda p,s=side:ell(p,[s*.625,.96,.03],[.10,.10,.10]),.012),navy,CLOTH) for side in [-1,1]]
+  addons.append((slab(coat0,lambda p:rbox(p,[0,1.20,.24],[.125,.26,.020],.010),.013),shirtw,CLOTH))
+  addons.append((slab(coat0,lambda p:rbox(p,[0,1.24,.25],[.030,.19,.012],.008),.017),[.55,.09,.09],CLOTH))
+  addons+=[(slab(coat0,lambda p,s=side:lapel(p,s),.019),lapelc,CLOTH) for side in [-1,1]]
+  addons.append((lambda p:ring(p,[0,0,0],.150,.020,1.535,1.60),navy,CLOTH))
+  coat,cdec=fuse(coat0,addons)
+  def suitpaint(p,c):
+   x,y,z=p.T;c[y<.96]*=.75;return c
+  ch.add('suit jacket',coat,[[-.80,.80,-.34],[.80,1.70,.36]],navy,'coat',CLOTH,.016,suitpaint,decals=cdec)
+  ch.add('trousers',legs0,[[-.38,.06,-.26],[.38,1.09,.28]],navy,'legs',MATTE,.017,None)
+  ch.add('gold chain',hangchain,[[-.14,1.20,.16],[.14,1.56,.34]],gold,'coat',METAL,.006,None,True)
+  ch.add('shades',lambda p:union(rbox(p,[-.09,1.997,.225],[.058,.030,.012],.006),rbox(p,[.09,1.997,.225],[.058,.030,.012],.006),k=.02),[[-.16,1.955,.19],[.16,2.04,.26]],black,2,PLASTIC,.005,None,True,head=True)
+ elif boris and outfit==7:
+  # Achievement skin: 10 gold bottles in one run. The original ragged look, just flexing: chain, watch, shades.
+  def shirt(p):
+   x,y,z=p[...,0],p[...,1],p[...,2]
+   d=sm(torso_base(p),sleeves(p,1.0,True),.06)+wrinkles(p)
+   d=np.maximum(d,(1.05+.03*np.sin(x*40)+.02*np.sin(z*55+1))-y)
+   for hc,hr in [([.12,1.25,.24],.045),([-.16,1.13,.23],.04),([.05,1.36,-.23],.035),([.24,1.40,.10],.03)]:d=cut(d,ell(p,hc,[hr,hr,hr]))
+   return d
+  def rag(p,c):
+   x,y,z=p.T;dirt=np.clip(np.sin(x*23+y*17)*np.sin(z*31-y*9),0,1);c*=1-.28*dirt[:,None];c[y<1.10]*=.82
+   for hc,hr in [([.12,1.25,.24],.045),([-.16,1.13,.23],.04),([.05,1.36,-.23],.035),([.24,1.40,.10],.03)]:
+    inside=np.sqrt((x-hc[0])**2+(y-hc[1])**2+(z-hc[2])**2)<hr*1.02;c[inside]=[.66,.44,.31]
+   c[(np.abs(x)<.006)&(z>.12)&(y>1.28)&(y<1.50)]*=.85
+   return c
+  ch.add('ragged tee',shirt,[[-.62,1.0,-.30],[.62,1.66,.32]],cloth,'coat',CLOTH,.016,rag)
+  ch.add('bare arms',lambda p:sleeves(p,.80),[[-.78,.82,-.16],[.78,1.62,.20]],skin,'coat',SKIN,.012)
+  ch.add('belly',lambda p:ell(p,[0,1.03,.02],[tw*.92,.15,td*.86]),[[-.32,.86,-.20],[.32,1.20,.24]],skin,'coat',SKIN,.014)
+  def shorts(p):
+   x,y,z=p[...,0],p[...,1],p[...,2]
+   return np.maximum(mk_legs(1.05)(p),(.57+.03*np.sin(x*50)+.02*np.sin(z*70))-y)
+  def shortpaint(p,c):
+   x,y,z=p.T;c[(np.abs(np.abs(x)-.29)<.01)]*=.8;c*=1-.18*np.clip(np.sin(x*19+z*23)*np.sin(y*31),0,1)[:,None];c[(y>1.0)]*=.75;return c
+  ch.add('ragged shorts',shorts,[[-.38,.50,-.26],[.38,1.09,.28]],pants,'legs',MATTE,.017,shortpaint)
+  ch.add('bare legs',mk_legs(.90),[[-.36,.06,-.24],[.36,1.0,.26]],skin,'legs',SKIN,.016,lambda p,c:(c.__setitem__((p[:,1]<.30),np.array(skin)*.82) or c))
+  ch.add('gold chain',hangchain,[[-.14,1.20,.16],[.14,1.56,.34]],gold,'coat',METAL,.006,None,True)
+  ch.add('watch',lambda p:ring(p,[.637,.94,.03],.062,.016,.905,.955),[[.52,.85,-.11],[.76,1.02,.15]],gold,5,METAL,.006,None,True)
+  ch.add('shades',lambda p:union(rbox(p,[-.09,1.997,.225],[.058,.030,.012],.006),rbox(p,[.09,1.997,.225],[.058,.030,.012],.006),k=.02),[[-.16,1.955,.19],[.16,2.04,.26]],black,2,PLASTIC,.005,None,True,head=True)
  else:
   addons=[(slab(coat0,lambda p,s=side:ell(p,[s*.625,.96,.03],[.11,.11,.11]),.013),cloth*.84,CLOTH) for side in [-1,1]]
   if cop:
@@ -379,7 +469,7 @@ def build(kind,outfit=1):
   def knuckles(p,c):
    x,y,z=p.T;c[(np.abs(y-.86)<.012)&(z>.04)]*=.90;return c
   ch.add('hand',make_hand(),[[hx-.13,.75,-.05],[hx+.13,1.0,.13]],[.12,.12,.14] if rider else skin,hand,MATTE if rider else SKIN,.0075,glove if rider else knuckles,shared=boris)
-  sneaker=rider or (boris and outfit>=2)
+  sneaker=rider or (boris and outfit in (2,3,4,7))
   m=(1.08,1.05,1.06) if cop else (.90,.80,.92) if rider else (1,.84,.96) if sneaker else (1,1,1);n_=(1.08,1.02,1.06) if cop else (.86,.78,.90) if rider else (.94,.80,.92) if sneaker else (1,1,1)
   def make_shoe(side=side,m=m,n_=n_):
    def fn(p):
@@ -389,7 +479,7 @@ def build(kind,outfit=1):
     return d
    return fn
   shoe0=make_shoe();saddons=[(slab(shoe0,lambda p:p[...,1]-(.075 if sneaker or rider else .062),.014),white if (sneaker or rider) else [.10,.10,.09],RUBBER)]
-  if not (rider or sneaker):saddons.append((slab(shoe0,lambda p:np.maximum(.20-p[...,2],p[...,1]-.16),.009),[.30,.20,.12] if boris else [.10,.10,.12],LEATHER))
+  if not (rider or sneaker):saddons.append((slab(shoe0,lambda p:np.maximum(.20-p[...,2],p[...,1]-.16),.009),([.30,.20,.12] if outfit not in (5,6) else [.80,.62,.16] if outfit==5 else [.05,.05,.06]) if boris else [.10,.10,.12],LEATHER))
   shoe,sdec=fuse(shoe0,saddons,k=.005)
   def leather(p,c,side=side):
    x,y,z=p.T
@@ -398,13 +488,14 @@ def build(kind,outfit=1):
    if boris and outfit==0:
     c[laces&(side==1)]=[.40,.36,.30];c*=1-.30*np.clip(np.sin(x*40+z*33)*np.sin(y*57),0,1)[:,None]
     hole=np.sqrt((x-side*.18)**2+(y-.16)**2+(z-.30)**2)<.065;c[hole&(side==-1)]=[.60,.42,.30]
+   elif boris and outfit==6:c[laces]=[.05,.05,.06]
    elif sneaker:
-    c[laces]=[.95,.95,.93]
+    c[laces]=[.95,.95,.93] if not (boris and outfit==7) else [.98,.90,.55]
     if outfit==3:
      for k in range(4):c[(np.abs(x-side*.18)>.075)&(np.abs((z-.02)-(y-.13)*1.1-k*.045)<.011)&(y>.09)&(y<.30)]=[.08,.08,.10]
    else:c[laces]=[.62,.58,.45] if boris else [.90,.90,.88] if rider else [.30,.30,.32]
    return c
-  bootcol=[.07,.07,.08] if cop else [.16,.18,.24] if rider else ([.36,.22,.12] if side==-1 else [.12,.11,.12]) if (boris and outfit==0) else (white if sneaker else [.22,.14,.08])
+  bootcol=[.07,.07,.08] if cop else [.16,.18,.24] if rider else [.85,.65,.16] if (boris and outfit==7) else ([.36,.22,.12] if side==-1 else [.12,.11,.12]) if (boris and outfit==0) else [.06,.06,.07] if (boris and outfit==6) else [.74,.10,.09] if (boris and outfit==5) else (white if sneaker else [.22,.14,.08])
   ch.add('boot' if not sneaker else 'sneaker',shoe,[[side*.18-.18,.0,-.16],[side*.18+.18,.43 if cop else .37,.38]],bootcol,foot,MATTE if (rider or sneaker) else LEATHER,.011,leather,decals=sdec)
  # ---------------------------------------------------------------- head: one fused face surface, hair fused as a layer
  sk=[.244,.278,.211] if cop else [.205,.262,.205] if rider else [.237,.278,.211]

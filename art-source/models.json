@@ -108,49 +108,6 @@
     ]
   },
   {
-    "name": "boris_skin0",
-    "vertices": 46981,
-    "triangles": 93884,
-    "chunks": 1,
-    "parts": [
-      {
-        "name": "ragged tee",
-        "vertices": 10640,
-        "triangles": 21276
-      },
-      {
-        "name": "bare arms",
-        "vertices": 10528,
-        "triangles": 21048
-      },
-      {
-        "name": "belly",
-        "vertices": 4016,
-        "triangles": 8028
-      },
-      {
-        "name": "ragged shorts",
-        "vertices": 5847,
-        "triangles": 11728
-      },
-      {
-        "name": "bare legs",
-        "vertices": 7062,
-        "triangles": 14024
-      },
-      {
-        "name": "boot",
-        "vertices": 4485,
-        "triangles": 8976
-      },
-      {
-        "name": "boot",
-        "vertices": 4403,
-        "triangles": 8804
-      }
-    ]
-  },
-  {
     "name": "boris_shared",
     "vertices": 19753,
     "triangles": 39330,
@@ -545,6 +502,226 @@
         "name": "strap clip",
         "vertices": 568,
         "triangles": 1132
+      }
+    ]
+  },
+  {
+    "name": "boris_skin4",
+    "vertices": 48235,
+    "triangles": 96228,
+    "chunks": 1,
+    "parts": [
+      {
+        "name": "tee",
+        "vertices": 9169,
+        "triangles": 18220
+      },
+      {
+        "name": "bare arms",
+        "vertices": 10528,
+        "triangles": 21048
+      },
+      {
+        "name": "belly",
+        "vertices": 4016,
+        "triangles": 8028
+      },
+      {
+        "name": "shorts",
+        "vertices": 4960,
+        "triangles": 9916
+      },
+      {
+        "name": "bare legs",
+        "vertices": 7062,
+        "triangles": 14024
+      },
+      {
+        "name": "sweatband",
+        "vertices": 4988,
+        "triangles": 9976
+      },
+      {
+        "name": "sneaker",
+        "vertices": 3756,
+        "triangles": 7508
+      },
+      {
+        "name": "sneaker",
+        "vertices": 3756,
+        "triangles": 7508
+      }
+    ]
+  },
+  {
+    "name": "boris_skin0",
+    "vertices": 46981,
+    "triangles": 93884,
+    "chunks": 1,
+    "parts": [
+      {
+        "name": "ragged tee",
+        "vertices": 10640,
+        "triangles": 21276
+      },
+      {
+        "name": "bare arms",
+        "vertices": 10528,
+        "triangles": 21048
+      },
+      {
+        "name": "belly",
+        "vertices": 4016,
+        "triangles": 8028
+      },
+      {
+        "name": "ragged shorts",
+        "vertices": 5847,
+        "triangles": 11728
+      },
+      {
+        "name": "bare legs",
+        "vertices": 7062,
+        "triangles": 14024
+      },
+      {
+        "name": "boot",
+        "vertices": 4485,
+        "triangles": 8976
+      },
+      {
+        "name": "boot",
+        "vertices": 4403,
+        "triangles": 8804
+      }
+    ]
+  },
+  {
+    "name": "boris_skin5",
+    "vertices": 48576,
+    "triangles": 97196,
+    "chunks": 1,
+    "parts": [
+      {
+        "name": "cyber armour",
+        "vertices": 13646,
+        "triangles": 27292
+      },
+      {
+        "name": "armoured legs",
+        "vertices": 7978,
+        "triangles": 15956
+      },
+      {
+        "name": "helmet",
+        "vertices": 18146,
+        "triangles": 36340
+      },
+      {
+        "name": "boot",
+        "vertices": 4403,
+        "triangles": 8804
+      },
+      {
+        "name": "boot",
+        "vertices": 4403,
+        "triangles": 8804
+      }
+    ]
+  },
+  {
+    "name": "boris_skin6",
+    "vertices": 34237,
+    "triangles": 68476,
+    "chunks": 1,
+    "parts": [
+      {
+        "name": "suit jacket",
+        "vertices": 13787,
+        "triangles": 27596
+      },
+      {
+        "name": "trousers",
+        "vertices": 7708,
+        "triangles": 15412
+      },
+      {
+        "name": "gold chain",
+        "vertices": 1440,
+        "triangles": 2876
+      },
+      {
+        "name": "shades",
+        "vertices": 2496,
+        "triangles": 4984
+      },
+      {
+        "name": "boot",
+        "vertices": 4403,
+        "triangles": 8804
+      },
+      {
+        "name": "boot",
+        "vertices": 4403,
+        "triangles": 8804
+      }
+    ]
+  },
+  {
+    "name": "boris_skin7",
+    "vertices": 51565,
+    "triangles": 103028,
+    "chunks": 1,
+    "parts": [
+      {
+        "name": "ragged tee",
+        "vertices": 10640,
+        "triangles": 21276
+      },
+      {
+        "name": "bare arms",
+        "vertices": 10528,
+        "triangles": 21048
+      },
+      {
+        "name": "belly",
+        "vertices": 4016,
+        "triangles": 8028
+      },
+      {
+        "name": "ragged shorts",
+        "vertices": 5847,
+        "triangles": 11728
+      },
+      {
+        "name": "bare legs",
+        "vertices": 7062,
+        "triangles": 14024
+      },
+      {
+        "name": "gold chain",
+        "vertices": 1440,
+        "triangles": 2876
+      },
+      {
+        "name": "watch",
+        "vertices": 2024,
+        "triangles": 4048
+      },
+      {
+        "name": "shades",
+        "vertices": 2496,
+        "triangles": 4984
+      },
+      {
+        "name": "sneaker",
+        "vertices": 3756,
+        "triangles": 7508
+      },
+      {
+        "name": "sneaker",
+        "vertices": 3756,
+        "triangles": 7508
       }
     ]
   }
