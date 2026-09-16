@@ -14,24 +14,43 @@ function rig(t,slide,pose,kind){
  const rot=rest.map(()=>[0,0,0]),off=rest.map(()=>[0,0,0]),idle=pose.idle,G=GAIT[kind]||GAIT.boris;
  // Sneakers perk: a longer, springier, quicker-turnover bounding stride -- reads as "better shoes", not just "same
  // run, bigger jump". boots feeds the stride reach, cadence and knee lift below, on top of the higher jump itself.
- const speed=clamp(pose.speed||0,0,1),boots=pose.boots||0,stride=G.amp*(1+.18*speed)*(1+.42*boots),w=t*G.freq*(1+.10*boots);
- const gait=idle?0:Math.sin(w)*stride,lag=idle?0:Math.sin(w-.42)*stride,air=pose.air||0,lean=pose.lean||0,trip=pose.trip||0,vy=pose.vy||0,up=clamp(vy/(9.8*(1+.39*boots)),-1,1),pr=pose.roll||0;
+ // w is a phase, not a clock: when the caller supplies pose.gaitPhase (distance travelled / stride length,
+ // see game.js) the stride cycle is locked to ground covered instead of wall-clock time, so a foot plants and
+ // lifts at the same point underfoot regardless of frame rate or how fast he's currently running -- that
+ // mismatch (time-based phase vs. distance actually covered) is what foot sliding actually is. Falls back to
+ // the old time-based phase for any caller that doesn't pass it.
+ const speed=clamp(pose.speed||0,0,1),boots=pose.boots||0,stride=G.amp*(1+.18*speed)*(1+.42*boots),w=(pose.gaitPhase!=null?pose.gaitPhase*6.283185307:t*G.freq)*(1+.10*boots);
+ // Hip/shoulder drive the swing on the raw phase; knee, ankle and elbow each lag a bit further behind their
+ // driving joint (a real limb doesn't move as one rigid unit -- the far segment trails the near one) instead of
+ // all snapping through the same instant, which is what read as puppet-like even though each single pose was fine.
+ const gait=idle?0:Math.sin(w)*stride,kneeLag=idle?0:Math.sin(w-.45)*stride,ankleLag=idle?0:Math.sin(w-.85)*stride,elbowLag=idle?0:Math.sin(w-.95)*stride,air=pose.air||0,lean=pose.lean||0,trip=pose.trip||0,vy=pose.vy||0,up=clamp(vy/(9.8*(1+.39*boots)),-1,1),pr=pose.roll||0;
  // Two bounces per stride: lowest at mid-stance (legs together), highest in flight (legs apart).
  const ph=idle?0:Math.sin(w),bounce=ph*ph,bob=idle?0:Math.sin(2*w-1.1);
+ // animTime keeps advancing in the air (it's tied to ground speed, not to being grounded), so the stride phase
+ // below keeps cycling through a jump even though the legs switch to a dedicated air pose a few lines down --
+ // without damping it here, the torso kept yawing/rolling side to side with a walk cycle that had nothing left
+ // to do with what the legs were actually showing. grip fades that sway out as soon as he leaves the ground.
+ const grip=Math.max(0,1-air*4);
  // Pelvis: lean grows with speed, hips yaw and roll with the stride, bank into a lane change.
- rot[0]=[trip*.20+.04*speed,-gait*.06+lean*.10,-lean*.13+gait*.05];
+ rot[0]=[trip*.20+.04*speed,-gait*.075*grip+lean*.10,-lean*.13+gait*.05*grip];
  off[0][1]=idle?Math.sin(t)*.014:bounce*.036*(1+.75*boots);off[0][2]=idle?Math.sin(t*.7)*.006:0;
- // Chest counters the hips and turns into the lane change; the head stays level, nods with the bounce and leads the turn.
- rot[1]=[.045+.10*speed+air*.07+.05*boots,Math.sin(t)*.035*(idle?.2:1)*G.sway+gait*.08+lean*.22,-gait*.03];
- rot[2]=[-.035-.05*speed-bounce*.03,Math.sin(t*.32)*.055*G.sway+lean*.15,lean*.09-gait*.02];
+ // Chest counter-rotates against the hips (a real runner's shoulders twist opposite the hips each stride, much
+ // more visibly than the hips themselves do, to cancel the leg swing's angular momentum) and turns into the lane
+ // change; the head stays level, nods with the bounce and leads the turn.
+ rot[1]=[.045+.10*speed+air*.07+.05*boots,gait*.22*grip+Math.sin(t)*.035*(idle?.2:1)*G.sway+lean*.22,-gait*.04*grip];
+ rot[2]=[-.035-.05*speed-bounce*.03,Math.sin(t*.32)*.055*G.sway+lean*.15,lean*.09-gait*.02*grip];
  // Glance over a shoulder (pose.look, signed, + = right): the chest twists a little, the head a lot and tilts into the turn.
  const look=pose.look||0;if(look){const a=Math.abs(look),s=Math.sign(look);rot[1][1]+=s*a*.60;rot[2][1]+=s*a*1.20;rot[2][0]-=a*.08;rot[2][2]-=s*a*.09;}
  for(const [side,ua,fa,th,sh,ft]of SIDES){
-  const swing=gait*side,armSwing=swing*G.arm,armLag=lag*side*G.arm,fwd=Math.max(0,swing),back=Math.max(0,-swing);
-  // Elbows flex as the arm comes forward; a stumble throws the arms up and out.
-  rot[ua]=[armSwing*.58-trip*.9,0,-side*.07+side*trip*.7];rot[fa]=[-.50-Math.max(0,-armLag)*.55-trip*.4,0,0];
-  // Knee lifts on the forward swing, toe points on the push-off behind.
-  rot[th]=[-swing*.66*(1+.30*boots),0,side*.025];rot[sh]=[.10+fwd*.95,0,0];rot[ft]=[-fwd*.28+back*.35*(1+.35*boots),0,0];
+  const swing=gait*side,armSwing=swing*G.arm,kneeSwing=kneeLag*side,ankleSwing=ankleLag*side,elbowSwing=elbowLag*side*G.arm;
+  const fwd=Math.max(0,kneeSwing),back=Math.max(0,-kneeSwing),afwd=Math.max(0,ankleSwing),aback=Math.max(0,-ankleSwing);
+  // Elbows flex as the arm comes forward, peaking after the shoulder rather than with it; a stumble throws the
+  // arms up and out.
+  rot[ua]=[armSwing*.58-trip*.9,0,-side*.07+side*trip*.7];rot[fa]=[-.32-Math.max(0,-elbowSwing)*.62-trip*.4,0,0];
+  // Knee lifts on the forward swing (lagging the hip), toe points on the push-off behind (lagging the knee).
+  // Straightens out toward the back of the swing instead of resting part-bent all the way through, so the leg
+  // actually reads as extending, not just a hinge that opens partway and closes again.
+  rot[th]=[-swing*.66*(1+.30*boots),0,side*.025];rot[sh]=[.03+fwd*1.08,0,0];rot[ft]=[-afwd*.28+aback*.35*(1+.35*boots),0,0];
   if(air>0){
    // Rising: arms swing up, knees tuck. Falling: legs reach for the ground, arms spread for balance.
    const rise=Math.max(0,up),fall=Math.max(0,-up);
@@ -60,10 +79,17 @@ function rig(t,slide,pose,kind){
   // The idle sway below has to run off real elapsed time (rideT), not t -- t is animTime, which advances with
   // Boris's own ground speed (and the perk itself boosts that speed 1.3x), so at speed this sine was completing
   // several cycles a second and read as a twitch instead of a gentle bounce.
-  const rt=pose.rideT??t,bump=Math.sin(rt*1.3),sway=Math.sin(rt*.9)*.035;
-  off[0][1]=-.09+bump*.012;rot[1]=[-.10,sway,0];rot[2]=[.11,-sway*.6,0];
+  const rt=pose.rideT??t,bump=Math.sin(rt*1.3);
+  // The pelvis and feet are set by the running-cycle code above (still turning over on animTime, which keeps
+  // advancing off ground speed while riding) and nothing here overrode them, so the hips kept yawing/rolling
+  // with a walk cycle that no longer matched the now-static legs, and the feet kept swinging on their own under
+  // thighs that had already stopped -- pinning both here is what actually makes the stance read as planted.
+  // No side-to-side idle sway on the chest/head either: arms and head are children of the chest bone, so even a
+  // couple of degrees there swings the whole upper body -- torso, arms and head together -- as one visible mass,
+  // which read as "the whole body" rocking rather than a subtle idle touch.
+  rot[0]=[.04,0,0];off[0][1]=-.09+bump*.012;rot[1]=[-.10,0,0];rot[2]=[.11,0,0];
   for(const [side,ua,fa]of [[-1,3,4],[1,6,7]]){rot[ua]=[-1.30,0,-side*1.15];rot[fa]=[-.04+bump*.015,0,-side*.20];}
-  for(const [side,th,sh]of [[-1,9,10],[1,12,13]]){rot[th]=[-.16+bump*.02,0,side*.05];rot[sh]=[.24-bump*.02,0,0];}
+  for(const [side,th,sh,ft]of [[-1,9,10,11],[1,12,13,14]]){rot[th]=[-.16+bump*.02,0,side*.05];rot[sh]=[.24-bump*.02,0,0];rot[ft]=[.08-bump*.015,0,0];}
   if(nb>15){off[15][1]=.010*bump;rot[15]=[.03*bump,0,0];rot[16]=[.05*bump,0,0];}
  }
  if(slide>0&&pr>0&&pose.ride){
@@ -105,14 +131,17 @@ function rig(t,slide,pose,kind){
   for(const [side,ua,fa,th,sh,ft]of SIDES){rot[ua]=mix3(rot[ua],[-2.35,0,side*.5],rise);rot[fa]=mix3(rot[fa],[-.55,0,0],rise);rot[th]=mix3(rot[th],[0,0,side*.08],rise);rot[sh]=mix3(rot[sh],[1.57,0,0],rise);rot[ft]=mix3(rot[ft],[.9,0,0],rise);}
   if(nb>15){rot[15]=mix3(rot[15],[0,0,0],rise);rot[16]=mix3(rot[16],[.05,0,0],rise);rot[17]=mix3(rot[17],[0,0,0],rise);}
  }
- // Jetpack flight: hanging from the straps, knees up a little, feet dangling.
+ // Jetpack flight: pitched forward into a near-horizontal, head-first soar (not hanging upright from the
+ // straps) -- pelvis carries almost the whole pitch, chest continues the same line with a slight arch, head
+ // counter-rotates back against that pitch to actually look ahead along the direction of flight instead of
+ // straight down at the ground. Arms reach forward, legs trail extended behind.
  const fly=pose.fly||0;
  if(fly>0){
   // Real elapsed time again, not t -- same reason as the scooter perk above: t is speed-linked and this is meant
   // to read as a gentle hover sway/knee-pump, not something that revs up as he flies faster.
   const ft2=pose.rideT??t,sway=Math.sin(ft2*1.1)*.07,pump=Math.sin(ft2*1.7)*.5+.5;
-  rot[0]=mix3(rot[0],[.10,sway*.5,sway*.6],fly);rot[1][0]=lerp(rot[1][0],-.05,fly);rot[2][0]=lerp(rot[2][0],-.10+sway*.35,fly);
-  for(const [side,ua,fa,th,sh,ft]of SIDES){rot[ua]=mix3(rot[ua],[.20,0,-side*.12],fly);rot[fa]=mix3(rot[fa],[-2.05,0,-side*.25],fly);rot[th]=mix3(rot[th],[-.40+(side===1?.15:0)+pump*.08,0,side*.07],fly);rot[sh]=mix3(rot[sh],[.85,0,0],fly);rot[ft]=mix3(rot[ft],[.40,0,0],fly);}
+  rot[0]=mix3(rot[0],[1.48,sway*.3,sway*.4],fly);rot[1][0]=lerp(rot[1][0],.08,fly);rot[2][0]=lerp(rot[2][0],-.40+sway*.25,fly);
+  for(const [side,ua,fa,th,sh,ft]of SIDES){rot[ua]=mix3(rot[ua],[-.35,0,-side*.30],fly);rot[fa]=mix3(rot[fa],[-.25,0,-side*.15],fly);rot[th]=mix3(rot[th],[.18+(side===1?.08:0)+pump*.06,0,side*.05],fly);rot[sh]=mix3(rot[sh],[.32,0,0],fly);rot[ft]=mix3(rot[ft],[.12,0,0],fly);}
  }
  // Semyonych's street repertoire. knock: clotheslined by a bar, head and chest thrown back, arms flung up.
  const knock=pose.knock||0;
