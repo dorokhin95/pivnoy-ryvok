@@ -210,7 +210,7 @@ def build(kind,outfit=1):
  cop=kind=='police';rider=kind.startswith('rider');boris=not cop and not rider;ch=Character(kind)
  skin=[.80,.55,.40] if cop else [.86,.63,.47] if rider else [.78,.52,.36]
  gold=[.86,.70,.27];black=[.06,.06,.07];white=[.92,.92,.90]
- # Boris outfits: 0 ragged tee & shorts, 1 quilted vatnik, 2 "Bomzhstavka" courier, 3 Abibas tracksuit.
+ # Boris outfits: 0 ragged tee & shorts, 1 quilted vatnik, 2 courier, 3 "Sportik" tracksuit.
  if boris:
   cloth=np.array([[.82,.80,.74],[.34,.39,.23],[.98,.78,.10],[.09,.09,.11],[.86,.18,.16],[.74,.10,.09],[.08,.09,.14],[.82,.80,.74]][outfit]);pants=[[.36,.35,.38],[.20,.22,.28],[.11,.11,.13],[.09,.09,.11],[.16,.16,.18],[.10,.10,.12],[.08,.09,.14],[.36,.35,.38]][outfit]
   coat_mat=QUILT if outfit==1 else CLOTH
@@ -315,7 +315,7 @@ def build(kind,outfit=1):
   legs,ldec=fuse(legs0,laddons)
   ch.add('joggers',legs,[[-.38,.06,-.26],[.38,1.09,.28]],pants,'legs',MATTE,.017,lambda p,c:(c.__setitem__((np.abs(np.abs(p[:,0])-.285)<.011)&(p[:,1]<.86)&(p[:,1]>.25),[.98,.78,.10]) or c),decals=ldec)
  elif boris and outfit==3:
-  # Abibas: black tracksuit, four white stripes down every sleeve and leg, white zip, stand collar, gold chain.
+  # Sportik: black tracksuit, four white stripes down every sleeve and leg, white zip, stand collar, gold chain. No lettering.
   addons=[(slab(coat0,lambda p,s=side:ell(p,[s*.625,.96,.03],[.11,.11,.11]),.011),[.14,.14,.16],CLOTH) for side in [-1,1]]
   addons.append((lambda p:ring(p,[0,0,0],.150,.022,1.535,1.61),[.14,.14,.16],CLOTH))
   coat,cdec=fuse(coat0,addons)
@@ -327,7 +327,6 @@ def build(kind,outfit=1):
     for k in range(4):c[on&(np.abs(ang-(-.36+k*.24))<.055)]=[.92,.92,.92]
    return c
   ch.add('tracksuit jacket',coat,[[-.80,.80,-.34],[.80,1.70,.36]],cloth,'coat',CLOTH,.015,stripes,decals=cdec)
-  data=ch.v[-1];x,y,z=data[:,:3].T;stamp(data,'ABIBAS',-.205,1.44,.017,(z<-.19)&(np.abs(x)<.22)&(y>1.34)&(y<1.46),[.94,.94,.94])
   def legstripes(p,c):
    x,y,z=p.T
    for side in [-1,1]:
@@ -591,20 +590,14 @@ def build(kind,outfit=1):
    baseball_cap('courier cap',[.09,.09,.11],[.98,.78,.10])
    # Big delivery thermal box. rbox half-extents are s+r, so this one spans x +-.26, y 1.05..1.55, z -.59..-.19: the sampling
    # bounds must enclose all of it (a face on the bounds is not meshed) and the front wall sits inside the jacket, so no gap shows.
-   # Black lettering goes on the back wall and on the lid, which is what the chase camera sees.
    def boxpaint(p,c):
     x,y,z=p.T;c[(np.abs(y-1.47)<.006)&(z<-.50)]*=.6;c[(np.abs(np.abs(x)-.22)<.006)&(z<-.50)]*=.7;return c
    ch.add('thermal box',lambda p:rbox(p,[0,1.30,-.39],[.23,.22,.17],.03),[[-.30,1.01,-.63],[.30,1.59,-.15]],[.98,.80,.12],15,PLASTIC,.011,boxpaint)
-   data=ch.v[-1];x,y,z=data[:,:3].T;ink=[.08,.08,.10];back=(z<-.56)&(np.abs(x)<.228)
-   stamp(data,'БОМЖ',-.165,1.44,.022,back&(y>1.32)&(y<1.46),ink);stamp(data,'СТАВКА',-.201,1.28,.0175,back&(y>1.18)&(y<1.30),ink)
-   top=(y>1.52)&(np.abs(x)<.228)
-   stamp(data,'БОМЖ',-.165,-.285,.022,top&(z<-.27)&(z>-.41),ink,rowaxis=2);stamp(data,'СТАВКА',-.201,-.415,.0175,top&(z<-.40)&(z>-.52),ink,rowaxis=2)
    for side in [-1,1]:
     ch.add('box strap',lambda p,s=side:cap(p,[s*.15,1.50,-.14],[s*.17,1.36,-.34],.02),[[side*.17-.06,1.30,-.40],[side*.15+.06,1.54,-.08]],[.12,.12,.14],1,MATTE,.0105)
    ch.add('strap clip',lambda p:rbox(p,[-.18,1.19,.20],[.03,.024,.012],.005),[[-.24,1.15,.16],[-.12,1.24,.25]],[.25,.25,.28],'coat',PLASTIC,.0055,None,True)
   elif outfit==3:
    baseball_cap('black cap',[.10,.10,.12],[.10,.10,.12])
-   data=ch.v[-1];x,y,z=data[:,:3].T;front=(z>.08)&(y>2.016)&(y<2.08)&(np.abs(x)<.08);stamp(data,'A',-.02,2.072,.0128,front,[.92,.92,.92])
  elif cop:
   ch.add('moustache',lambda p:union(cap(p,[-.08,1.845,.205],[-.008,1.862,.232],.016,.024),cap(p,[.008,1.862,.232],[.08,1.845,.205],.024,.016),k=.012),[[-.11,1.81,.17],[.11,1.90,.27]],[.22,.16,.11],2,HAIR,.0052,head=True)
   def crown0(p):return np.maximum(union(ell(p,[0,2.165,-.03],[.268,.105,.248]),ell(p,[0,2.235,.02],[.20,.05,.19]),k=.03),2.10-p[...,1])
